@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+outputs/
+lora_model/
+.venv/
+*.gguf
+wandb/
