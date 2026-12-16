@@ -1,4 +1,4 @@
-# qwen3-lora-finetune
+# Fine-tuning Qwen3 with LoRA
 
 Fine-tune [Qwen3](https://github.com/QwenLM/Qwen3) locally with
 [Unsloth](https://github.com/unslothai/unsloth) using LoRA adapters, then run
@@ -25,23 +25,12 @@ completion, and the final answer is clearly marked.
 
 | File | Responsibility |
 | --- | --- |
-| `config.py` | Every knob in one place: model name, LoRA rank/alpha/target modules, dataset ids, mixing ratio, trainer hyperparameters. |
-| `data_prep.py` | Loads the reasoning and non-reasoning datasets, converts both to one chat format, renders them with the tokenizer's chat template, and mixes them at `CHAT_PERCENTAGE`. |
-| `finetune.py` | The pipeline driver: load model → attach LoRA → build dataset → `SFTTrainer` → save `lora_model/`. |
-| `inference.py` | CLI that loads the tuned model and generates with `enable_thinking` on or off. |
+| [`config.py`](config.py) | Every knob in one place: model name, LoRA rank/alpha/target modules, dataset ids, mixing ratio, trainer hyperparameters. |
+| [`data_prep.py`](data_prep.py) | Loads the reasoning and non-reasoning datasets, converts both to one chat format, renders them with the tokenizer's chat template, and mixes them at `CHAT_PERCENTAGE`. |
+| [`finetune.py`](finetune.py) | The pipeline driver: load model → attach LoRA → build dataset → `SFTTrainer` → save `lora_model/`. |
+| [`inference.py`](inference.py) | CLI that loads the tuned model and generates with `enable_thinking` on or off. |
 
-```mermaid
-flowchart LR
-    subgraph data
-        R[Reasoning dataset<br/>math + chain of thought] --> P[data_prep.py<br/>standardize + mix]
-        C[Chat dataset<br/>instructions] --> P
-    end
-    M[Qwen3 base model<br/>4-bit] --> L[LoRA adapters]
-    P --> T[SFTTrainer<br/>finetune.py]
-    L --> T
-    T --> S[lora_model/]
-    S --> I[inference.py<br/>thinking / non-thinking]
-```
+![Fine-tuning Qwen3 with LoRA · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
